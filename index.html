@@ -312,7 +312,9 @@ const QUESTIONS = [
 .citybar{max-width:1100px;margin:8px auto;background:#fff8e9ee;border-radius:12px;padding:9px 14px;color:#14365c;font-weight:800;text-align:center}.dialog{width:min(960px,100%);max-height:min(94vh,1000px);padding:clamp(22px,3vw,42px)}.dialog h2{font-size:clamp(1.3rem,2.8vw,2rem)}.tri{width:100%;max-height:none;height:auto;min-height:220px;overflow:visible;padding:12px}.pt circle{fill:transparent}.pt:hover circle,.pt:focus circle{fill:#ffe87b44}.screen{align-items:safe center}
 @media(max-width:700px){.dice-button{--d:clamp(95px,28vw,140px)}.dice-area{gap:12px}.token{width:74px}.dialog{padding:18px}.tri{min-height:170px}}
 @media(prefers-reduced-motion:reduce){.walking .avatar{animation-duration:.01s}.cube.spinning{animation-duration:.01s}}
-</style></head><body><header class="top"><strong>☀ 尼羅河築城大富翁</strong><span class="stat" id="score">⭐ 0</span><span class="stat" id="combo">🔥 0 連擊</span><span class="stat" id="life">❤️ 3</span><button class="utility" id="music">♫ 音樂關</button><button class="utility" id="sound">🔊 音效開</button><button class="utility" id="big">大字</button></header><main id="app"></main><script>
+
+.shop-overlay{z-index:80}.shop-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.shop-dialog{width:min(950px,100%)}.shop-item{display:flex;align-items:center;gap:12px;border:2px solid #e5c990;background:#fff;border-radius:12px;padding:10px;margin:8px 0}.shop-item>div:nth-child(2){flex:1}.shop-item small{display:block;line-height:1.5}.shop-icon{font-size:2rem}.shop-buttons{display:flex;gap:5px;flex-wrap:wrap}.shop-item button:disabled{opacity:.5;cursor:not-allowed}.question-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}@media(max-width:600px){.shop-item{flex-wrap:wrap}.shop-buttons{width:100%}}
+</style></head><body><header class="top"><strong>☀ 尼羅河築城大富翁</strong><span class="stat" id="coins">🪙 0</span><span class="stat" id="score">⭐ 0</span><span class="stat" id="combo">🔥 0 連擊</span><span class="stat" id="life">❤️ 3</span><button class="utility" id="music">♫ 音樂關</button><button class="utility" id="sound">🔊 音效開</button><button class="utility" id="shopButton">🏪 商城</button></header><main id="app"></main><script>
 const app=document.querySelector('#app'),$=s=>document.querySelector(s);let S,ac,sound=true,locked=false;
 const names={pre:'出發前測',one:'第一區：神殿測量',two:'第二區：建築設計',three:'第三區：道路規劃',post:'城市後測'}, icons=['🌴','🏺','💎','🌊','🏛️','📐','🐪','🪙','☀️','📜','🌿','🧱','⛵','🏗️','🌾','🐈','🔭','⚱️','🏠','⭐'];
 const coords=[[90,88],[76,88],[63,88],[50,88],[37,88],[24,88],[10,88],[10,70],[10,50],[10,30],[10,12],[24,12],[37,12],[50,12],[63,12],[76,12],[90,12],[90,30],[90,50],[90,70]];
@@ -321,24 +323,226 @@ function tone(freq,t,d=.3){if(!sound)return;try{ac ||= new(window.AudioContext||
 let bgmusic=false, musicTimer=null, beat=0;
 function musicTick(){if(!bgmusic)return;try{ac ||= new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let n=[440,523.25,587.33,659.25,587.33,523.25,440,392,440,523.25,659.25,587.33,523.25,440,392,329.63][beat++%16],o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=n;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.012,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.42);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.45)}catch(e){}}
 $('#music').onclick=()=>{bgmusic=!bgmusic;$('#music').textContent=bgmusic?'♫ 音樂開':'♫ 音樂關';if(bgmusic){musicTick();musicTimer=setInterval(musicTick,500)}else clearInterval(musicTimer)};
-$('#sound').onclick=()=>{sound=!sound;$('#sound').textContent=sound?'🔊 音效開':'🔇 音效關'};$('#big').onclick=()=>document.body.classList.toggle('large');
-function init(){S={i:0,pos:0,score:0,combo:0,life:3,wrongs:[],pre:[],post:[],districts:[],dice:0};locked=false;updateHud();start()}
-function updateHud(){$('#score').textContent='⭐ '+S.score;$('#combo').textContent='🔥 '+S.combo+' 連擊';$('#life').textContent='❤️ '+S.life}
+$('#sound').onclick=()=>{sound=!sound;$('#sound').textContent=sound?'🔊 音效開':'🔇 音效關'};$('#shopButton').onclick=openShop;
+function init(){S={i:0,pos:0,score:0,coins:0,combo:0,life:3,wrongs:[],pre:[],post:[],districts:[],dice:1,buildings:{},inventory:{double:0,protect:0,skip:0},active:{double:false,protect:false}};locked=false;updateHud();start()}
+function updateHud(){$('#coins').textContent='🪙 '+S.coins;$('#score').textContent='⭐ '+S.score;$('#combo').textContent='🔥 '+S.combo+' 連擊';$('#life').textContent='❤️ '+S.life}
 function start(){app.innerHTML=`<div class="start"><div class="cover"><div><div class="kicker">🎲 六年級數學冒險</div><h1>尼羅河築城<br>大富翁</h1><p>擲骰子踏上旅程，幫城市尋找建築藍圖，和夥伴一起打造理想的尼羅河新城！</p><p>6 題前測 → 9 個築城任務 → 6 題後測<br>建議 3 人一組，輪流操作、一起討論。</p><button class="primary" id="start">▶ 開始遊戲</button><p><small>約 15–20 分鐘 · 重新整理會重來<br>如需個人評量，請個別完成前後測。</small></p></div><div class="coverhero" aria-label="古埃及小建築師"></div></div></div>`;$('#start').onclick=()=>{board();let t=document.createElement('div');t.className='transition';t.textContent='☀️ 前往尼羅河新城…';document.body.appendChild(t);setTimeout(()=>t.remove(),1100)}}
 function stage(){return QUESTIONS[S.i]?.phase||'post'}
-function board(){let phase=stage();app.innerHTML=`<div class="game"><div class="hud"><b>${names[phase]}</b><span>旅程 ${S.i+1} / ${QUESTIONS.length}</span><span>城區 ${S.districts.length} / 3</span></div><div class="board-wrap" id="board"><div class="center"><span>🏛️ 尼羅河城</span><h2>${names[phase]}</h2><div class="districts">${[0,1,2].map(i=>`<div class="district"><span>${S.districts[i]?.icon||'🏗️'}</span>${S.districts[i]?.name||'待建設'}</div>`).join('')}</div><p>擲骰探索 → 完成任務 → 建設城市</p></div>${coords.map(([x,y],i)=>`<div class="cell ${i===S.pos?'current':''}" data-cell="${i}" style="left:${x}%;top:${y}%">${icons[i]}</div>`).join('')}<div id="token" class="token" style="left:${coords[S.pos][0]}%;top:${coords[S.pos][1]}%"><div class="avatar dir1"></div></div><div class="dice-area"><button id="die" class="dice-button" aria-label="點擊擲骰子"><span class="cube" id="cube"><span class="face front"><i class="pip" style="left:50%;top:50%"></i></span><span class="face back"><i class="pip" style="left:28%;top:25%"></i><i class="pip" style="left:72%;top:25%"></i><i class="pip" style="left:28%;top:50%"></i><i class="pip" style="left:72%;top:50%"></i><i class="pip" style="left:28%;top:75%"></i><i class="pip" style="left:72%;top:75%"></i></span><span class="face right"><i class="pip" style="left:28%;top:28%"></i><i class="pip" style="left:50%;top:50%"></i><i class="pip" style="left:72%;top:72%"></i></span><span class="face left"><i class="pip" style="left:28%;top:28%"></i><i class="pip" style="left:72%;top:28%"></i><i class="pip" style="left:28%;top:72%"></i><i class="pip" style="left:72%;top:72%"></i></span><span class="face up"><i class="pip" style="left:28%;top:28%"></i><i class="pip" style="left:72%;top:72%"></i></span><span class="face down"><i class="pip" style="left:28%;top:28%"></i><i class="pip" style="left:72%;top:28%"></i><i class="pip" style="left:50%;top:50%"></i><i class="pip" style="left:28%;top:72%"></i><i class="pip" style="left:72%;top:72%"></i></span></span></button><strong class="dice-result" id="dice-result" aria-live="polite">點骰子出發</strong></div></div><p class="guide">👆 點畫面中央的骰子，開始這回合！</p><div class="citybar">🏛 城市建設：${S.districts.length?S.districts.map(d=>d.icon+' '+d.name).join('　'): "完成關卡後選擇建築"}</div></div>`;$('#die').onclick=roll}
-function roll(){if(locked)return;locked=true;let die=$('#die'),cube=$('#cube');die.disabled=true;cube.classList.add('spinning');$('#dice-result').textContent='擲骰中…';tone(440,0,.15);let n=1+Math.floor(Math.random()*6);setTimeout(()=>{cube.classList.remove('spinning');let rot=['','rotateX(0deg) rotateY(0deg)','rotateX(-90deg)','rotateY(-90deg)','rotateY(90deg)','rotateX(90deg)','rotateY(180deg)'][n];cube.style.transform=rot;S.dice=n;$('#dice-result').textContent=`前進 ${n} 步`;$('.guide').textContent=`🎲 前進 ${n} 步！`;tone(660,0,.25);setTimeout(()=>walk(n),1250)},1450)}
-function walk(n){let token=$('#token'),avatar=token.querySelector('.avatar');token.classList.add('walking');let step=0;function move(){let [ox,oy]=coords[S.pos];document.querySelectorAll('.cell')[S.pos].classList.remove('current');S.pos=(S.pos+1)%coords.length;let [x,y]=coords[S.pos];let dir=x<ox?1:x>ox?3:y<oy?2:0;avatar.className='avatar dir'+dir;token.style.left=x+'%';token.style.top=y+'%';document.querySelectorAll('.cell')[S.pos].classList.add('current');tone(250,0,.08);if(++step<n)setTimeout(move,420);else setTimeout(()=>{token.classList.remove('walking');question()},480)}move()}
+function board(){let phase=stage();app.innerHTML=`<div class="game"><div class="hud"><b>${names[phase]}</b><span>旅程 ${S.i+1} / ${QUESTIONS.length}</span><span>城區 ${S.districts.length} / 3</span></div><div class="board-wrap" id="board"><div class="center"><span>🏛️ 尼羅河城</span><h2>${names[phase]}</h2><div class="districts">${[0,1,2].map(i=>`<div class="district"><span>${S.districts[i]?.icon||'🏗️'}</span>${S.districts[i]?.name||'待建設'}</div>`).join('')}</div><p>擲骰探索 → 完成任務 → 建設城市</p></div>${coords.map(([x,y],i)=>`<div class="cell ${i===S.pos?'current':''}" data-cell="${i}" style="left:${x}%;top:${y}%">${icons[i]}</div>`).join('')}<div id="token" class="token" style="left:${coords[S.pos][0]}%;top:${coords[S.pos][1]}%"><div class="avatar dir1"></div></div><div class="dice-area"><button id="die" class="dice-button" aria-label="點擊擲骰子"><span class="cube" id="cube" style="transform:${diceRotation(S.dice)}"><span class="face front"><i class="pip" style="left:50%;top:50%"></i></span><span class="face back"><i class="pip" style="left:28%;top:25%"></i><i class="pip" style="left:72%;top:25%"></i><i class="pip" style="left:28%;top:50%"></i><i class="pip" style="left:72%;top:50%"></i><i class="pip" style="left:28%;top:75%"></i><i class="pip" style="left:72%;top:75%"></i></span><span class="face right"><i class="pip" style="left:28%;top:28%"></i><i class="pip" style="left:50%;top:50%"></i><i class="pip" style="left:72%;top:72%"></i></span><span class="face left"><i class="pip" style="left:28%;top:28%"></i><i class="pip" style="left:72%;top:28%"></i><i class="pip" style="left:28%;top:72%"></i><i class="pip" style="left:72%;top:72%"></i></span><span class="face up"><i class="pip" style="left:28%;top:28%"></i><i class="pip" style="left:72%;top:72%"></i></span><span class="face down"><i class="pip" style="left:28%;top:28%"></i><i class="pip" style="left:72%;top:28%"></i><i class="pip" style="left:50%;top:50%"></i><i class="pip" style="left:28%;top:72%"></i><i class="pip" style="left:72%;top:72%"></i></span></span></button><strong class="dice-result" id="dice-result" aria-live="polite">點骰子出發</strong></div></div><p class="guide">👆 點畫面中央的骰子，開始這回合！</p><div class="citybar">🏛 城市建設：${S.districts.length?S.districts.map(d=>d.icon+' '+d.name).join('　'): "完成關卡後選擇建築"}${cityBuildings()}</div></div>`;$('#die').onclick=roll}
+const DICE_ANGLES = {1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
+function diceRotation(value) {
+  const [x,y] = DICE_ANGLES[value];
+  return `rotateX(${x}deg) rotateY(${y}deg)`;
+}
+function roll() {
+  if (locked || $('#shopOverlay')) return;
+  locked = true;
+  const die = $('#die');
+  const cube = $('#cube');
+  die.disabled = true;
+  const previous = DICE_ANGLES[S.dice];
+  const value = 1 + Math.floor(Math.random() * 6);
+  const [x,y] = DICE_ANGLES[value];
+  $('#dice-result').textContent = '擲骰中…';
+  const animation = cube.animate([
+    {transform: `rotateX(${previous[0]}deg) rotateY(${previous[1]}deg)`},
+    {transform: `rotateX(${1080+x}deg) rotateY(${1080+y}deg)`}
+  ], {duration: 1800, easing:'cubic-bezier(.2,.65,.25,1)', fill:'forwards'});
+  animation.onfinish = () => {
+    cube.style.transition = 'none';
+    cube.style.transform = diceRotation(value);
+    animation.cancel();
+    S.dice = value;
+    $('#dice-result').textContent = `前進 ${value} 步`;
+    $('.guide').textContent = `🎲 擲出 ${value} 點，準備前進！`;
+    setTimeout(() => walk(value), 1200);
+  };
+}
+function walk(steps) {
+  const token = $('#token');
+  const avatar = token.querySelector('.avatar');
+  token.classList.add('walking');
+  let moved = 0;
+  function moveOne() {
+    const [oldX,oldY] = coords[S.pos];
+    document.querySelectorAll('.cell')[S.pos].classList.remove('current');
+    S.pos = (S.pos + 1) % coords.length;
+    const [x,y] = coords[S.pos];
+    const direction = x < oldX ? 1 : x > oldX ? 3 : y < oldY ? 2 : 0;
+    avatar.className = 'avatar dir' + direction;
+    token.style.left = x + '%';
+    token.style.top = y + '%';
+    document.querySelectorAll('.cell')[S.pos].classList.add('current');
+    moved++;
+    $('.guide').textContent = `🎲 擲出 ${steps} 點，已走 ${moved} / ${steps} 步`;
+    tone(250,0,.08);
+    if (moved < steps) setTimeout(moveOne, 420);
+    else setTimeout(() => { token.classList.remove('walking'); question(); }, 480);
+  }
+  moveOne();
+}
 
 function tri(q){let clickable=q.kind==='point';const pts=[['D',395,30],['E',275,170],['F',495,170]];return `<svg class="tri" viewBox="-30 -48 620 285" role="img" aria-label="左側三角形 ABC 與右側三角形 DEF"><path d="M35 170 L125 65 L200 170 Z M275 170 L395 30 L495 170 Z" fill="#e3f1fb" stroke="#174e7d" stroke-width="3"/><g font-size="21" fill="#102c4b" font-weight="bold"><text x="117" y="50">A</text><text x="12" y="193">B</text><text x="204" y="193">C</text></g>${pts.map(([v,x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#174e7d"/><text x="${x}" y="${y+(v==='D'?-25:47)}" text-anchor="middle" font-size="21" font-weight="bold" fill="#102c4b">${v}</text>${clickable?`<g class="pt" role="button" aria-label="頂點 ${v}" tabindex="0" data-point="${v}"><circle cx="${x}" cy="${y}" r="18" fill="transparent" stroke="#205389" stroke-width="2" stroke-dasharray="4 3"/></g>`:''}`).join('')}</svg>`}
 
-function question(){let q=QUESTIONS[S.i],test=['pre','post'].includes(q.phase);let layer=document.createElement('div');layer.className='screen';layer.id='modal';layer.innerHTML=`<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="qt"><span class="badge">${names[q.phase]} · ${esc(q.skill)}</span><h2 id="qt">${esc(q.title)}</h2>${q.art==='tri'?tri(q):''}${q.kind==='choice'?`<div class="answers">${q.options.map((o,i)=>`<button class="answer" data-v="${esc(o)}">${'ABC'[i]}．${esc(o)}</button>`).join('')}</div>`:''}${q.kind==='number'?`<form class="inputrow" id="num"><label for="number">我的答案：</label><input id="number" type="number" inputmode="decimal" step="any" required><span>${esc(q.unit)}</span><button class="primary">送出</button></form>`:''}${q.kind==='point'?'<p>👆 直接點選右邊圖形的頂點。</p>':''}<div id="reply" aria-live="polite"></div><small>${test?'前後測只記錄第一次答案，完成遊戲後顯示解析。':'答錯先看提示，可以重試或查看解析。'}</small></section>`;document.body.appendChild(layer);locked=false;layer.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>answer(b.dataset.v));layer.querySelectorAll('[data-point]').forEach(b=>{b.onclick=()=>answer(b.dataset.point);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();answer(b.dataset.point)}}});let form=$('#num');if(form)form.onsubmit=e=>{e.preventDefault();let val=$('#number').value;if(val!=='')answer(Number(val))}}
+function question(){let q=QUESTIONS[S.i],test=['pre','post'].includes(q.phase);let layer=document.createElement('div');layer.className='screen';layer.id='modal';layer.innerHTML=`<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="qt"><span class="badge">${names[q.phase]} · ${esc(q.skill)}</span><h2 id="qt">${esc(q.title)}</h2>${q.art==='tri'?tri(q):''}${q.kind==='choice'?`<div class="answers">${q.options.map((o,i)=>`<button class="answer" data-v="${esc(o)}">${'ABC'[i]}．${esc(o)}</button>`).join('')}</div>`:''}${q.kind==='number'?`<form class="inputrow" id="num"><label for="number">我的答案：</label><input id="number" type="number" inputmode="decimal" step="any" required><span>${esc(q.unit)}</span><button class="primary">送出</button></form>`:''}${q.kind==='point'?'<p>👆 直接點選右邊圖形的頂點。</p>':''}<div class="question-tools"><button class="secondary" type="button" id="questionShop">🏪 商城與背包</button><span id="activeCards"></span></div><div id="reply" aria-live="polite"></div><small>${test?'前後測只記錄第一次答案，完成遊戲後顯示解析。':'答錯先看提示，可以重試或查看解析。'}</small></section>`;document.body.appendChild(layer);locked=false;$('#questionShop').onclick=openShop; updateCardStatus();layer.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>answer(b.dataset.v));layer.querySelectorAll('[data-point]').forEach(b=>{b.onclick=()=>answer(b.dataset.point);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();answer(b.dataset.point)}}});let form=$('#num');if(form)form.onsubmit=e=>{e.preventDefault();let val=$('#number').value;if(val!=='')answer(Number(val))}}
 let first=true;
 function effect(label,target,icon){let a=document.createElement('div');a.className='feedbackfx';a.textContent=label;document.body.appendChild(a);setTimeout(()=>a.remove(),1200);let b=document.createElement('div'),dest=$(target).getBoundingClientRect();b.className='fly';b.textContent=icon;b.style.setProperty('--sx','50vw');b.style.setProperty('--sy','48vh');b.style.setProperty('--tx',dest.left+dest.width/2+'px');b.style.setProperty('--ty',dest.top+dest.height/2+'px');document.body.appendChild(b);setTimeout(()=>b.remove(),1100)}
-function answer(v){if(locked)return;let q=QUESTIONS[S.i],test=['pre','post'].includes(q.phase),ok=String(v)===String(q.answer);if(test){S[q.phase].push({skill:q.skill,ok});if(!ok)S.wrongs.push({q,chosen:v});$('#reply').innerHTML='<div class="msg">答案已記錄，繼續旅程！</div>';locked=true;setTimeout(next,500);return}if(ok){locked=true;let points=first?10+Math.min(S.combo,5)*2:5;S.combo=first?S.combo+1:1;S.score+=points;updateHud();tone(523,0);tone(659,.15);tone(784,.3);effect('答對了！ +'+points,'#score','✨');if(S.combo>=2)setTimeout(()=>effect(S.combo+' 連擊！','#combo','🔥'),450);$('#reply').innerHTML=`<div class="msg"><b>答對了！＋${points} 分</b><br>${esc(q.explain)}</div><button class="primary" id="next">繼續前進 →</button>`;$('#next').onclick=next}else{tone(290,0,.5);if(first){first=false;S.combo=0;S.life--;S.wrongs.push({q,chosen:v});if(S.life===0)S.life=3;updateHud()}$('#reply').innerHTML=`<div class="msg wrong"><b>再想一想！</b> ${esc(q.hint)}<br><small>愛心用完會補充，讓你繼續挑戰。</small></div><button class="secondary" id="explain">查看解析並繼續</button>`;$('#explain').onclick=()=>{$('#reply').innerHTML=`<div class="msg wrong"><b>一起學習：</b>${esc(q.explain)}<br>答案：${esc(q.answer)} ${esc(q.unit)}</div><button class="primary" id="next">繼續前進 →</button>`;$('#next').onclick=next;locked=true}}}
+function answer(value) {
+  if (locked || $('#shopOverlay')) return;
+  const q = QUESTIONS[S.i];
+  const isTest = q.phase === 'pre' || q.phase === 'post';
+  const correct = String(value) === String(q.answer);
+  if (isTest) {
+    S[q.phase].push({skill:q.skill, ok:correct});
+    if (!correct) S.wrongs.push({q,chosen:value});
+    if (correct) awardCorrect();
+    else handleWrong();
+    locked = true;
+    $('#reply').innerHTML = `<div class="msg">答案已記錄。${correct ? '🪙 獲得 20 金幣與適用的獎勵！' : '繼續前進！'}</div><button class="primary" id="next">繼續前進 →</button>`;
+    $('#next').onclick = next;
+    return;
+  }
+  if (correct) {
+    locked = true;
+    const reward = awardCorrect();
+    $('#reply').innerHTML = `<div class="msg"><b>答對了！🪙 +${reward.total} 金幣</b><br>${esc(q.explain)}<br><small>${reward.detail}</small></div><button class="primary" id="next">繼續前進 →</button>`;
+    $('#next').onclick = next;
+    return;
+  }
+  tone(290,0,.5);
+  if (first) {
+    first = false;
+    S.wrongs.push({q,chosen:value});
+    handleWrong();
+  }
+  $('#reply').innerHTML = `<div class="msg wrong"><b>再想一想！</b> ${esc(q.hint)}<br><small>愛心用完會補充，讓你繼續挑戰。</small></div><button class="secondary" id="explain">查看解析並繼續</button>`;
+  $('#explain').onclick = () => {
+    $('#reply').innerHTML = `<div class="msg wrong"><b>一起學習：</b>${esc(q.explain)}<br>答案：${esc(q.answer)} ${esc(q.unit)}</div><button class="primary" id="next">繼續前進 →</button>`;
+    $('#next').onclick = next;
+    locked = true;
+  };
+}
+function handleWrong() {
+  if (S.active.protect) S.active.protect = false;
+  else S.combo = 0;
+  S.life--;
+  if (S.life === 0) S.life = 3;
+  updateHud();
+  updateCardStatus();
+}
+function awardCorrect() {
+  S.combo++;
+  S.score += 10;
+  const base = 20;
+  const multiplierBonus = S.active.double ? base : 0;
+  S.active.double = false;
+  const buildingBonus = Object.values(S.buildings).reduce((sum,level) => sum + level * 2, 0);
+  const surprise = S.combo % 3 === 0 ? 30 + Math.floor(Math.random() * 21) : 0;
+  const total = base + multiplierBonus + buildingBonus + surprise;
+  S.coins += total;
+  updateHud();
+  updateCardStatus();
+  tone(523,0); tone(659,.15); tone(784,.3);
+  effect(`答對了！ +${total} 金幣`,'#coins','🪙');
+  if (S.combo >= 2) setTimeout(() => effect(`${S.combo} 連擊！`,'#combo','🔥'), 450);
+  if (surprise) setTimeout(() => effect(`🎁 連擊驚喜 +${surprise}`,'#coins','🎁'), 1100);
+  const detail = `基本 20${multiplierBonus ? ' + 加倍 20' : ''}${buildingBonus ? ` + 建築 ${buildingBonus}` : ''}${surprise ? ` + ${S.combo} 連擊驚喜 ${surprise}` : ''}`;
+  return {total,detail};
+}
+
 function next(){let q=QUESTIONS[S.i];$('#modal')?.remove();S.i++;first=true;locked=false;if(['one','two','three'].includes(q.phase)&&QUESTIONS[S.i]?.phase!==q.phase){build(q.phase);return}if(S.i>=QUESTIONS.length){result();return}board()}
 const builds={one:[['🌴','綠洲花園'],['⛲','蓮花水池']],two:[['🏠','溫馨住宅'],['🏫','河岸學堂']],three:[['🌉','友誼橋樑'],['🏛️','城市圖書館']]};
 function build(phase){let layer=document.createElement('div');layer.className='screen';layer.id='modal';layer.innerHTML=`<section class="dialog"><span class="badge">🏆 區域任務完成！</span><h2>選擇要為城市建造的設施</h2><p>每組的選擇都會留在城市裡。</p><div class="choicebuild">${builds[phase].map(([icon,name],i)=>`<button class="buildbtn" data-build="${i}"><span>${icon}</span>${name}</button>`).join('')}</div></section>`;document.body.appendChild(layer);layer.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{let [icon,name]=builds[phase][+b.dataset.build];S.districts.push({icon,name});$('#modal').remove();effect('建設完成！','#score','✨');board()})}
-function result(){let count=a=>a.filter(x=>x.ok).length;app.innerHTML=`<div class="result"><span class="badge">🏆 旅程完成</span><h1>你的尼羅河城市誕生了！</h1><p>${S.districts.map(x=>x.icon+' '+esc(x.name)).join('　')}</p><p>闖關得分 ⭐ ${S.score}　|　${S.score>=100?'⭐⭐⭐':S.score>=60?'⭐⭐':'⭐'}</p><h2>前後測診斷</h2><p>前測 ${count(S.pre)} / ${S.pre.length}　｜　後測 ${count(S.post)} / ${S.post.length}</p><table><tr><th>能力</th><th>前測</th><th>後測</th></tr>${['對應','縮放','比例尺'].map(k=>`<tr><td>${k}</td><td>${count(S.pre.filter(x=>x.skill===k))} / 2</td><td>${count(S.post.filter(x=>x.skill===k))} / 2</td></tr>`).join('')}</table><p>本結果為作答者或小組的表現；畫面不會自動儲存，請列印或儲存成 PDF。</p><h2>錯題本 ${S.wrongs.length} 題</h2>${S.wrongs.length?S.wrongs.map(w=>`<div class="wrongitem"><b>${esc(w.q.title)}</b><br>你的答案：${esc(w.chosen)}<br>正確答案：${esc(w.q.answer)} ${esc(w.q.unit)}<br>解析：${esc(w.q.explain)}</div>`).join(''):'<p>太棒了，這次沒有錯題！</p>'}<button class="primary" id="restart">再玩一次</button> <button class="secondary" onclick="window.print()">列印結果</button></div>`;$('#restart').onclick=init}
+function result(){let count=a=>a.filter(x=>x.ok).length;app.innerHTML=`<div class="result"><span class="badge">🏆 旅程完成</span><h1>你的尼羅河城市誕生了！</h1><p>${S.districts.map(x=>x.icon+' '+esc(x.name)).join('　')}</p><p>闖關得分 ⭐ ${S.score}　|　${S.score>=100?'⭐⭐⭐':S.score>=60?'⭐⭐':'⭐'}</p><p>剩餘金幣 🪙 ${S.coins}　|　商城建築 ${cityBuildings() || "尚未購買"}</p><h2>前後測診斷</h2><p>前測 ${count(S.pre)} / ${S.pre.length}　｜　後測 ${count(S.post)} / ${S.post.length}</p><table><tr><th>能力</th><th>前測</th><th>後測</th></tr>${['對應','縮放','比例尺'].map(k=>`<tr><td>${k}</td><td>${count(S.pre.filter(x=>x.skill===k))} / 2</td><td>${count(S.post.filter(x=>x.skill===k))} / 2</td></tr>`).join('')}</table><p>本結果為作答者或小組的表現；畫面不會自動儲存，請列印或儲存成 PDF。</p><h2>錯題本 ${S.wrongs.length} 題</h2>${S.wrongs.length?S.wrongs.map(w=>`<div class="wrongitem"><b>${esc(w.q.title)}</b><br>你的答案：${esc(w.chosen)}<br>正確答案：${esc(w.q.answer)} ${esc(w.q.unit)}<br>解析：${esc(w.q.explain)}</div>`).join(''):'<p>太棒了，這次沒有錯題！</p>'}<button class="primary" id="restart">再玩一次</button> <button class="secondary" onclick="window.print()">列印結果</button></div>`;$('#restart').onclick=init}
+const BUILDING_CATALOG = [
+  {id:'garden', icon:'🌴', name:'綠洲花園', price:40},
+  {id:'school', icon:'🏫', name:'智慧學堂', price:60},
+  {id:'market', icon:'🏪', name:'尼羅河市集', price:80},
+  {id:'library', icon:'📚', name:'城市圖書館', price:100}
+];
+const CARD_CATALOG = [
+  {id:'double', icon:'💰', name:'金幣加倍卡', price:50, description:'下一次答對的基本收益 20 金幣加倍。'},
+  {id:'protect', icon:'🛡️', name:'保護連擊卡', price:35, description:'下一次答錯保留連擊，使用後消耗。'},
+  {id:'skip', icon:'🗝️', name:'直接通關卡', price:60, description:'跳過目前一題闖關任務，不計答對、不獲金幣。前後測不能使用。'}
+];
+function cityBuildings() {
+  return BUILDING_CATALOG.filter(item => S.buildings[item.id]).map(item => `${item.icon}${item.name} Lv.${S.buildings[item.id]}`).join('　');
+}
+function updateCardStatus() {
+  const label = $('#activeCards');
+  if (!label) return;
+  const cards = [];
+  if (S.active.double) cards.push('💰 金幣加倍待使用');
+  if (S.active.protect) cards.push('🛡️ 連擊保護中');
+  label.textContent = cards.join('　');
+}
+function openShop() {
+  if ($('#shopOverlay') || !$('#board')) return;
+  if (locked && !$('#modal')) return;
+  const overlay = document.createElement('div');
+  overlay.id = 'shopOverlay';
+  overlay.className = 'screen shop-overlay';
+  document.body.appendChild(overlay);
+  renderShop();
+}
+function renderShop() {
+  const overlay = $('#shopOverlay');
+  if (!overlay) return;
+  const stageQuestion = $('#modal') && QUESTIONS[S.i] && !['pre','post'].includes(QUESTIONS[S.i].phase) && !locked;
+  const buildings = BUILDING_CATALOG.map(item => {
+    const level = S.buildings[item.id] || 0;
+    const cost = item.price * (level + 1);
+    return `<div class="shop-item"><div class="shop-icon">${item.icon}</div><div><b>${item.name} Lv.${level}</b><small>每級讓答對時額外獲得 2 金幣，最高 3 級。</small></div><button class="secondary" data-buy-building="${item.id}" ${level >= 3 || S.coins < cost ? 'disabled' : ''}>${level >= 3 ? '已滿級' : `${level ? '升級' : '建造'} 🪙 ${cost}`}</button></div>`;
+  }).join('');
+  const cards = CARD_CATALOG.map(card => {
+    const amount = S.inventory[card.id];
+    const usable = amount > 0 && !locked && (card.id === 'skip' ? stageQuestion : !S.active[card.id]);
+    return `<div class="shop-item"><div class="shop-icon">${card.icon}</div><div><b>${card.name} × ${amount}</b><small>${card.description}</small></div><div class="shop-buttons"><button class="secondary" data-buy-card="${card.id}" ${S.coins < card.price ? 'disabled' : ''}>購買 🪙 ${card.price}</button><button class="secondary" data-use-card="${card.id}" ${usable ? '' : 'disabled'}>使用</button></div></div>`;
+  }).join('');
+  overlay.innerHTML = `<section class="dialog shop-dialog" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="shop-head"><h2 id="shopTitle">🏪 城市商城</h2><button class="secondary" id="closeShop">關閉</button></div><p>持有 🪙 <b>${S.coins}</b> 金幣。${S.active.double ? '💰 加倍卡已啟用。' : ''} ${S.active.protect ? '🛡️ 保護卡已啟用。' : ''}</p><p><small>答對基本獲得 20 金幣，每 3 次連擊有 30～50 金幣驚喜。建築可升級並增加答對獎勵。</small></p><h3>建築與升級</h3>${buildings}<h3>功能牌卡</h3>${cards}<p class="muted">前後測如實記錄第一次作答。直接通關卡僅供闖關使用。</p></section>`;
+  $('#closeShop').onclick = () => {overlay.remove(); updateHud(); updateCardStatus(); if (!$('#modal')) board();};
+  overlay.querySelectorAll('[data-buy-building]').forEach(button => button.onclick = () => buyBuilding(button.dataset.buyBuilding));
+  overlay.querySelectorAll('[data-buy-card]').forEach(button => button.onclick = () => buyCard(button.dataset.buyCard));
+  overlay.querySelectorAll('[data-use-card]').forEach(button => button.onclick = () => useCard(button.dataset.useCard));
+}
+function buyBuilding(id) {
+  const item = BUILDING_CATALOG.find(x => x.id === id);
+  const level = S.buildings[id] || 0;
+  const cost = item.price * (level + 1);
+  if (level >= 3 || S.coins < cost) return;
+  S.coins -= cost;
+  S.buildings[id] = level + 1;
+  updateHud();
+  renderShop();
+}
+function buyCard(id) {
+  const card = CARD_CATALOG.find(x => x.id === id);
+  if (S.coins < card.price) return;
+  S.coins -= card.price;
+  S.inventory[id]++;
+  updateHud();
+  renderShop();
+}
+function useCard(id) {
+  if (!S.inventory[id] || locked) return;
+  if (id === 'skip') {
+    const q = QUESTIONS[S.i];
+    if (!$('#modal') || !q || ['pre','post'].includes(q.phase)) return;
+    S.inventory.skip--;
+    S.combo = 0;
+    updateHud();
+    $('#shopOverlay').remove();
+    locked = true;
+    $('#reply').innerHTML = '<div class="msg">🗝️ 已使用直接通關卡。本題未作答，不計答對，也不獲金幣；連擊歸零。</div><button class="primary" id="next">繼續前進 →</button>';
+    $('#next').onclick = next;
+    return;
+  }
+  if (S.active[id]) return;
+  S.inventory[id]--;
+  S.active[id] = true;
+  updateCardStatus();
+  renderShop();
+}
+
 init();
 </script></body></html>
