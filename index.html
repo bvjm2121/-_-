@@ -381,6 +381,8 @@ const BOSS_QUESTIONS = {
 .final-map{height:340px;border:3px solid #c69644;border-radius:20px;padding:10px;background:linear-gradient(#d5eff2,#f6dfa7);margin:12px 0}.final-map .map-middle{display:grid;place-items:center;text-align:center;color:#774d16;font-weight:900;font-size:1.3rem}
 @media(max-width:700px){.center.city-map{left:16%;right:16%;top:18%;bottom:18%;padding:4px}.city-map .map-heading{font-size:.69rem}.map-columns{grid-template-columns:minmax(0,1fr) minmax(100px,1.3fr) minmax(0,1fr);gap:2px}.map-plot{flex-direction:column;gap:0}.map-art.asset-picture{width:100%;height:70%}.map-plot small{font-size:.53rem;text-align:center;line-height:1}.map-plot small b{display:inline}.final-map{height:300px}}
 @media(prefers-reduced-motion:reduce){.map-growing{animation:none}}
+
+.reward-panel{margin:18px 0 24px;padding:clamp(16px,3vw,28px);background:linear-gradient(140deg,#173e6d,#245984);border:4px solid #e3b851;border-radius:20px;color:#fff;text-align:center}.reward-panel #reward-title{font-weight:900;font-size:clamp(1.3rem,3vw,1.8rem);color:#fff1bd}.reward-number{font-size:clamp(4.5rem,12vw,7rem);line-height:1.1;color:#ffdf72;font-weight:1000;text-shadow:0 4px 0 #785017}.reward-number span{font-size:1.15rem;color:#fff}.reward-panel p{margin:8px 0 14px}.reward-detail{background:#fff9e8;color:#163b61;border-radius:12px;text-align:left;overflow:hidden;margin:14px 0}.reward-detail>div{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid #e7d7ae}.reward-detail>div:last-child{border:0}.reward-detail strong{white-space:nowrap;color:#85500b}.reward-panel label{display:block;text-align:left;font-weight:800;margin:15px 0 6px}.reward-actions{display:flex;gap:8px;flex-wrap:wrap}.reward-actions input{flex:1;min-width:180px;border:2px solid #d7b360;border-radius:12px;padding:12px;font-size:1rem}.reward-actions button{flex:1}.reward-panel small{display:block;margin-top:10px;line-height:1.5;text-align:left}.reward-panel #cardStatus{font-weight:bold;color:#fff1bd;min-height:1em}@media(max-width:600px){.reward-detail>div{font-size:.92rem}.reward-actions>*{width:100%}}
 </style></head><body><header class="top"><strong>☀ 尼羅河築城大富翁</strong><span class="stat" id="coins">🪙 0</span><span class="stat" id="score">⭐ 0</span><span class="stat" id="combo">🔥 0 連擊</span><span class="stat" id="life">❤️ 3</span><button class="utility" id="music">♫ 音樂關</button><button class="utility" id="sound">🔊 音效開</button><button class="utility" id="shopButton">🏪 商城</button></header><main id="app"></main><script>
 const app=document.querySelector('#app'),$=s=>document.querySelector(s);let S,ac,sound=true,locked=false;
 const names={pre:'出發前測',one:'第一區：神殿測量',two:'第二區：建築設計',three:'第三區：道路規劃',post:'城市後測'}, icons=['🌴','🏺','💎','🌊','🏛️','📐','🐪','🪙','☀️','📜','🌿','🧱','⛵','🏗️','🌾','🐈','🔭','⚱️','🏠','⭐'];
@@ -392,7 +394,7 @@ let bgmusic=false, musicTimer=null, beat=0;
 function musicTick(){if(!bgmusic)return;try{ac ||= new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let n=[440,523.25,587.33,659.25,587.33,523.25,440,392,440,523.25,659.25,587.33,523.25,440,392,329.63][beat++%16],o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=n;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.012,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.42);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.45)}catch(e){}}
 $('#music').onclick=()=>{bgmusic=!bgmusic;$('#music').textContent=bgmusic?'♫ 音樂開':'♫ 音樂關';if(bgmusic){musicTick();musicTimer=setInterval(musicTick,500)}else clearInterval(musicTimer)};
 $('#sound').onclick=()=>{sound=!sound;$('#sound').textContent=sound?'🔊 音效開':'🔇 音效關'};$('#shopButton').onclick=openShop;
-function init(){S={i:0,pos:0,score:0,coins:0,combo:0,life:3,wrongs:[],pre:[],post:[],districts:[],cityCorrect:0,lastGrowth:null,dice:1,buildings:{},inventory:{double:0,protect:0,skip:0},active:{double:false,protect:false}};locked=false;updateHud();start()}
+function init(){S={i:0,pos:0,score:0,coins:0,combo:0,life:3,wrongs:[],pre:[],post:[],bossResults:{},districts:[],cityCorrect:0,lastGrowth:null,dice:1,buildings:{},inventory:{double:0,protect:0,skip:0},active:{double:false,protect:false}};locked=false;updateHud();start()}
 function updateHud(){$('#coins').textContent='🪙 '+S.coins;$('#score').textContent='⭐ '+S.score;$('#combo').textContent='🔥 '+S.combo+' 連擊';$('#life').textContent='❤️ '+S.life}
 function start(){app.innerHTML=`<div class="start"><div class="cover"><div><div class="kicker">🎲 六年級數學冒險</div><h1>尼羅河築城<br>大富翁</h1><p>擲骰子踏上旅程，幫城市尋找建築藍圖，和夥伴一起打造理想的尼羅河新城！</p><p>6 題前測 → 9 個築城任務＋3 個大工程 → 6 題後測<br>建議 3 人一組，輪流操作、一起討論。</p><button class="primary" id="start">▶ 開始遊戲</button><p><small>約 15–20 分鐘 · 重新整理會重來<br>如需個人評量，請個別完成前後測。</small></p></div><div class="coverhero" aria-label="古埃及小建築師"></div></div></div>`;$('#start').onclick=()=>{board();let t=document.createElement('div');t.className='transition';t.textContent='☀️ 前往尼羅河新城…';document.body.appendChild(t);setTimeout(()=>t.remove(),1100)}}
 function stage(){return QUESTIONS[S.i]?.phase||'post'}
@@ -612,9 +614,9 @@ function bossChallenge(phase) {
       $('#bossReply').innerHTML=`<div class="msg wrong"><b>再試一次！</b> ${esc(boss.hint)}</div>`;
       return;
     }
-    finished=true;const reward=awardCorrect();
+    finished=true;S.bossResults[phase]=firstAttempt?10:7;const reward=awardCorrect();
     layer.querySelectorAll('button,input').forEach(el=>el.disabled=true);
-    $('#bossReply').innerHTML=`<div class="msg"><b>🎉 大工程完成！獲得 ${reward.total} 金幣</b><br>${esc(boss.explain)}<br><small>${reward.detail}</small></div><button class="primary" id="claimBuilding">選擇城市建設 →</button>`;
+    $('#bossReply').innerHTML=`<div class="msg"><b>🎉 大工程完成！獲得 ${reward.total} 金幣</b><br>教師獎勵點數 +${S.bossResults[phase]}（${firstAttempt?'首次答對':'提示後答對'}）<br>${esc(boss.explain)}<br><small>${reward.detail}</small></div><button class="primary" id="claimBuilding">選擇城市建設 →</button>`;
     $('#claimBuilding').onclick=()=>{layer.remove();locked=false;build(phase)};
   }
   layer.querySelectorAll('[data-boss-answer]').forEach(b=>b.onclick=()=>submitBoss(b.dataset.bossAnswer));
@@ -623,7 +625,51 @@ function bossChallenge(phase) {
 
 const builds={one:[['🌴','綠洲花園'],['⛲','蓮花水池']],two:[['🏠','溫馨住宅'],['🏫','河岸學堂']],three:[['🌉','友誼橋樑'],['🏛️','城市圖書館']]};
 function build(phase){let layer=document.createElement('div');layer.className='screen';layer.id='modal';layer.innerHTML=`<section class="dialog"><span class="badge">🏆 區域任務完成！</span><h2>選擇要為城市建造的設施</h2><p>每組的選擇都會留在城市裡。</p><div class="choicebuild">${builds[phase].map(([icon,name],i)=>`<button class="buildbtn" data-build="${i}"><span>${icon}</span>${name}</button>`).join('')}</div></section>`;document.body.appendChild(layer);layer.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{let [icon,name]=builds[phase][+b.dataset.build];S.districts.push({icon,name});$('#modal').remove();effect('建設完成！','#score','✨');board()})}
-function result(){let count=a=>a.filter(x=>x.ok).length;app.innerHTML=`<div class="result"><span class="badge">🏆 旅程完成</span><h1>你的尼羅河城市誕生了！</h1>${mapCity(true)}${cityView(true)}<p>闖關得分 ⭐ ${S.score}　|　${S.score>=100?'⭐⭐⭐':S.score>=60?'⭐⭐':'⭐'}</p><p>剩餘金幣 🪙 ${S.coins}　|　商城建築 ${cityBuildings() || "尚未購買"}</p><h2>前後測診斷</h2><p>前測 ${count(S.pre)} / ${S.pre.length}　｜　後測 ${count(S.post)} / ${S.post.length}</p><table><tr><th>能力</th><th>前測</th><th>後測</th></tr>${['對應','縮放','比例尺'].map(k=>`<tr><td>${k}</td><td>${count(S.pre.filter(x=>x.skill===k))} / 2</td><td>${count(S.post.filter(x=>x.skill===k))} / 2</td></tr>`).join('')}</table><p>本結果為作答者或小組的表現；畫面不會自動儲存，請列印或儲存成 PDF。</p><h2>錯題本 ${S.wrongs.length} 題</h2>${S.wrongs.length?S.wrongs.map(w=>`<div class="wrongitem"><b>${esc(w.q.title)}</b><br>你的答案：${esc(w.chosen)}<br>正確答案：${esc(w.q.answer)} ${esc(w.q.unit)}<br>解析：${esc(w.q.explain)}</div>`).join(''):'<p>太棒了，這次沒有錯題！</p>'}<button class="primary" id="restart">再玩一次</button> <button class="secondary" onclick="window.print()">列印結果</button></div>`;$('#restart').onclick=init}
+// 教師獎勵點數：後測、首領、進步及完成，與遊戲中的金幣分開計算。
+function rewardSummary() {
+  const pre=S.pre.filter(x=>x.ok).length, post=S.post.filter(x=>x.ok).length;
+  const bosses=Object.values(S.bossResults);
+  const first=bosses.filter(x=>x===10).length, retry=bosses.filter(x=>x===7).length;
+  const growth=Math.max(0,post-pre), postPoints=post*8;
+  const bossPoints=bosses.reduce((sum,points)=>sum+points,0);
+  const growthPoints=post===6?20:Math.min(20,growth*5);
+  const completion=2;
+  return {pre,post,first,retry,growth,postPoints,bossPoints,growthPoints,completion,total:postPoints+bossPoints+growthPoints+completion};
+}
+function rewardDetails(r) {
+  const growthReason=r.post===6?'後測滿分，給滿 20 點':`進步 ${r.growth} 題 × 5 點（最高 20 點）`;
+  return `<div class="reward-detail"><div><span>📝 後測答對 ${r.post}／6 題 × 8 點</span><strong>${r.postPoints} 點</strong></div><div><span>🏗️ 大工程：首次答對 ${r.first} 題 × 10 點，重試答對 ${r.retry} 題 × 7 點</span><strong>${r.bossPoints} 點</strong></div><div><span>📈 ${growthReason}</span><strong>${r.growthPoints} 點</strong></div><div><span>🎮 完成旅程</span><strong>${r.completion} 點</strong></div></div>`;
+}
+function result(){
+  const count=a=>a.filter(x=>x.ok).length, r=rewardSummary();
+  app.innerHTML=`<div class="result"><span class="badge">🏆 旅程完成</span><h1>你的尼羅河城市誕生了！</h1><section class="reward-panel" aria-labelledby="reward-title"><div id="reward-title">🎁 教師獎勵點數</div><div class="reward-number">${r.total}<span>／100 點</span></div><p>請把這個結果給老師看，獎勵方式由老師決定。</p>${rewardDetails(r)}<label for="resultName">姓名或組別（選填，會顯示在成果卡）</label><div class="reward-actions"><input id="resultName" maxlength="24" placeholder="例如：第 3 組" autocomplete="off"><button type="button" class="primary" id="downloadCard">⬇️ 下載成果卡（PNG）</button></div><small>成果卡包含姓名或組別、前後測與獎勵明細，請自行保存，不會自動傳給老師。</small><p id="cardStatus" role="status"></p></section>${mapCity(true)}${cityView(true)}<p>闖關得分 ⭐ ${S.score}　|　${S.score>=100?'⭐⭐⭐':S.score>=60?'⭐⭐':'⭐'}</p><p>剩餘金幣 🪙 ${S.coins}　|　商城建築 ${cityBuildings() || "尚未購買"}</p><h2>前後測診斷</h2><p>前測 ${count(S.pre)} / ${S.pre.length}　｜　後測 ${count(S.post)} / ${S.post.length}</p><table><tr><th>能力</th><th>前測</th><th>後測</th></tr>${['對應','縮放','比例尺'].map(k=>`<tr><td>${k}</td><td>${count(S.pre.filter(x=>x.skill===k))} / 2</td><td>${count(S.post.filter(x=>x.skill===k))} / 2</td></tr>`).join('')}</table><p>本結果為作答者或小組的表現；畫面不會自動儲存，請列印或儲存成 PDF。</p><h2>錯題本 ${S.wrongs.length} 題</h2>${S.wrongs.length?S.wrongs.map(w=>`<div class="wrongitem"><b>${esc(w.q.title)}</b><br>你的答案：${esc(w.chosen)}<br>正確答案：${esc(w.q.answer)} ${esc(w.q.unit)}<br>解析：${esc(w.q.explain)}</div>`).join(''):'<p>太棒了，這次沒有錯題！</p>'}<button class="primary" id="restart">再玩一次</button> <button class="secondary" onclick="window.print()">列印結果</button></div>`;
+  $('#restart').onclick=init; $('#downloadCard').onclick=downloadResultCard;
+}
+function downloadResultCard() {
+  const status=$('#cardStatus');
+  try {
+    const r=rewardSummary(), name=$('#resultName').value.trim() || '未填寫姓名或組別';
+    const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1500;
+    const c=canvas.getContext('2d');if(!c) throw new Error('canvas unavailable');
+    const text=(value,x,y,size,color='#193b61',weight='600')=>{c.fillStyle=color;c.font=`${weight} ${size}px "Noto Sans TC", "Microsoft JhengHei", sans-serif`;c.fillText(value,x,y)};
+    c.fillStyle='#fff7df';c.fillRect(0,0,1200,1500);c.strokeStyle='#c59639';c.lineWidth=14;c.strokeRect(25,25,1150,1450);
+    c.fillStyle='#153d68';c.fillRect(40,40,1120,185);text('尼羅河築城大富翁',85,132,57,'#ffe3a0','900');text('城市冒險成果卡',88,190,32,'#ffffff');
+    let shownName=name;while(c.measureText(shownName).width>930 && shownName.length>1)shownName=shownName.slice(0,-1);if(shownName!==name)shownName+='…';
+    text(`姓名／組別：${shownName}`,85,295,37);c.fillStyle='#f5e1a9';c.fillRect(75,335,1050,235);
+    text('教師獎勵點數',105,403,38);text(String(r.total),100,535,128,'#a45a0c','900');text('／100 點',315,523,43);
+    text('計分明細',85,655,44,'#153d68','900');
+    const rows=[['後測：'+r.post+'／6 題 × 8 點',r.postPoints],['大工程：首次 '+r.first+' 題 × 10、重試 '+r.retry+' 題 × 7',r.bossPoints],[r.post===6?'後測滿分：進步項目給滿分':'進步 '+r.growth+' 題 × 5（最高 20 點）',r.growthPoints],['完成旅程',r.completion]];
+    rows.forEach(([label,points],i)=>{let y=730+i*90;c.fillStyle=i%2?'#f7ecd0':'#fffdf5';c.fillRect(80,y-53,1040,75);text(label,105,y,29);text(points+' 點',950,y,32,'#9a5610','900')});
+    text(`前測 ${r.pre}／6　　後測 ${r.post}／6`,85,1120,37);
+    text('城市建設：',85,1200,33);let buildings=S.districts.map(d=>d.name).join('、')||'尚未選擇';
+    let line='';let lines=[];for(const ch of buildings){if(c.measureText(line+ch).width>980){lines.push(line);line=ch}else line+=ch}if(line)lines.push(line);lines.slice(0,2).forEach((t,i)=>text(t,85,1250+i*48,30));
+    text('獎勵由老師決定｜成果不會自動傳送',85,1420,25,'#596b78');
+    canvas.toBlob(blob=>{
+      if(!blob){status.textContent='無法產生成果卡，請改用列印或螢幕截圖。';return}
+      const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='尼羅河築城成果卡.png';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status.textContent='成果卡已產生，請查看裝置的下載項目。';
+    },'image/png');
+  } catch(error) {status.textContent='無法產生成果卡，請改用列印或螢幕截圖。'}
+}
 const BUILDING_CATALOG = [
   {id:'garden', icon:'🌴', name:'綠洲花園', price:40},
   {id:'school', icon:'🏫', name:'智慧學堂', price:60},
