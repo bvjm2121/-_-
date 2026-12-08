@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>尼羅河築城大富翁</title><script>
 // 老師請在這個題庫修改題目。answer 是正確答案；kind 為 point（點圖）、number（填數）、choice（選擇）。
-const QUESTIONS = [
+const ORIGINAL_QUESTIONS = [
   {
     "phase": "pre",
     "skill": "對應",
@@ -295,6 +295,683 @@ const QUESTIONS = [
   }
 ];
 // 城市大工程題目可在此修改。
+// 補充題庫：id 對應老師提供的 1～50 題；題目、答案與解析都可直接編輯。
+const ADDED_QUESTIONS = [
+  {
+    "id": "added-01",
+    "skill": "縮放",
+    "kind": "number",
+    "title": "邊長 4 公分的正方形，畫出它的 3 倍放大圖後，邊長是多少公分？",
+    "answer": 12,
+    "hint": "把原來的邊長乘以 3。",
+    "explain": "4 × 3＝12 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-02",
+    "skill": "縮放",
+    "kind": "number",
+    "title": "邊長 15 公分的正三角形，畫出它的 1/3 倍縮小圖後，邊長是多少公分？",
+    "answer": 5,
+    "hint": "把邊長乘以 1/3。",
+    "explain": "15 × 1/3＝5 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-03",
+    "skill": "縮放",
+    "kind": "choice",
+    "title": "長 6 公分、寬 4 公分的長方形，畫出它的 2.5 倍放大圖後，長和寬各是多少公分？",
+    "answer": "長 15 公分、寬 10 公分",
+    "hint": "長和寬都乘以 2.5。",
+    "explain": "6 × 2.5＝15，4 × 2.5＝10。",
+    "options": [
+      "長 15 公分、寬 10 公分",
+      "長 15 公分、寬 4 公分",
+      "長 8.5 公分、寬 6.5 公分"
+    ],
+    "art": "",
+    "unit": ""
+  },
+  {
+    "id": "added-04",
+    "skill": "縮放",
+    "kind": "choice",
+    "title": "長 20 公分、寬 12 公分的長方形，畫出它的 1/4 倍縮小圖後，長和寬各是多少公分？",
+    "answer": "長 5 公分、寬 3 公分",
+    "hint": "長和寬都除以 4。",
+    "explain": "20 ÷ 4＝5，12 ÷ 4＝3。",
+    "options": [
+      "長 5 公分、寬 3 公分",
+      "長 5 公分、寬 12 公分",
+      "長 16 公分、寬 8 公分"
+    ],
+    "art": "",
+    "unit": ""
+  },
+  {
+    "id": "added-05",
+    "skill": "縮放",
+    "kind": "number",
+    "title": "一個角是 60° 的三角形，畫出它的 4 倍放大圖後，這個對應角是幾度？",
+    "answer": 60,
+    "hint": "放大時對應角的大小不變。",
+    "explain": "放大圖的對應角相等，仍是 60°。",
+    "options": [],
+    "art": "",
+    "unit": "度"
+  },
+  {
+    "id": "added-06",
+    "skill": "縮放",
+    "kind": "number",
+    "title": "一個角是 120° 的四邊形，畫出它的 1/2 倍縮小圖後，這個對應角是幾度？",
+    "answer": 120,
+    "hint": "縮小時對應角的大小不變。",
+    "explain": "縮小圖的對應角相等，仍是 120°。",
+    "options": [],
+    "art": "",
+    "unit": "度"
+  },
+  {
+    "id": "added-07",
+    "skill": "縮放",
+    "kind": "choice",
+    "title": "甲圖是乙圖的 5 倍放大圖，那麼乙圖是甲圖的幾倍縮小圖？",
+    "answer": "1/5 倍",
+    "hint": "反過來比較，倍率取倒數。",
+    "explain": "甲是乙的 5 倍，因此乙是甲的 1/5 倍。",
+    "options": [
+      "1/5 倍",
+      "5 倍",
+      "1/4 倍"
+    ],
+    "art": "",
+    "unit": ""
+  },
+  {
+    "id": "added-08",
+    "skill": "縮放",
+    "kind": "number",
+    "title": "丙圖是丁圖的 1/6 倍縮小圖，那麼丁圖是丙圖的幾倍放大圖？",
+    "answer": 6,
+    "hint": "把 1/6 的關係反過來。",
+    "explain": "丙是丁的 1/6，所以丁是丙的 6 倍。",
+    "options": [],
+    "art": "",
+    "unit": "倍"
+  },
+  {
+    "id": "added-09",
+    "skill": "縮放",
+    "kind": "number",
+    "title": "甲長方形的長是 8 公分，它的放大圖乙長方形的長是 24 公分，乙圖是甲圖的幾倍放大圖？",
+    "answer": 3,
+    "hint": "放大後的長度除以原長。",
+    "explain": "24 ÷ 8＝3 倍。",
+    "options": [],
+    "art": "",
+    "unit": "倍"
+  },
+  {
+    "id": "added-10",
+    "skill": "縮放",
+    "kind": "choice",
+    "title": "丙三角形的底是 18 公分，它的縮小圖丁三角形的底是 6 公分，丁圖是丙圖的幾倍縮小圖？",
+    "answer": "1/3 倍",
+    "hint": "用縮小後的底除以原來的底。",
+    "explain": "6 ÷ 18＝1/3。",
+    "options": [
+      "1/3 倍",
+      "3 倍",
+      "1/6 倍"
+    ],
+    "art": "",
+    "unit": ""
+  },
+  {
+    "id": "added-11",
+    "skill": "縮放",
+    "kind": "number",
+    "title": "半徑 5 公分的圓，畫出它的 3 倍放大圖，新圓形的直徑是多少公分？",
+    "answer": 30,
+    "hint": "先求放大後的半徑，直徑是半徑的 2 倍。",
+    "explain": "半徑 5 × 3＝15，直徑 15 × 2＝30 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-12",
+    "skill": "縮放",
+    "kind": "number",
+    "title": "邊長 10 公分的正方形，畫出它的 2 倍放大圖後，周長變為原來的幾倍？",
+    "answer": 2,
+    "hint": "每一條邊都變成 2 倍。",
+    "explain": "四邊長度均為原來的 2 倍，所以周長是 2 倍。",
+    "options": [],
+    "art": "",
+    "unit": "倍"
+  },
+  {
+    "id": "added-13",
+    "skill": "縮放",
+    "kind": "number",
+    "title": "邊長 10 公分的正方形，畫出它的 2 倍放大圖後，面積變為原來的幾倍？",
+    "answer": 4,
+    "hint": "長與寬都變成 2 倍，面積要乘兩次。",
+    "explain": "面積倍率為 2 × 2＝4 倍。",
+    "options": [],
+    "art": "",
+    "unit": "倍"
+  },
+  {
+    "id": "added-14",
+    "skill": "縮放",
+    "kind": "number",
+    "title": "底 6 公分、高 4 公分的三角形，畫出它的 3 倍放大圖後，面積是多少平方公分？",
+    "answer": 108,
+    "hint": "先把底和高各放大 3 倍，再求三角形面積。",
+    "explain": "底 18、高 12，18 × 12 ÷ 2＝108 平方公分。",
+    "options": [],
+    "art": "",
+    "unit": "平方公分"
+  },
+  {
+    "id": "added-15",
+    "skill": "縮放",
+    "kind": "number",
+    "title": "長 12 公分、寬 9 公分的長方形，畫出它的 1/3 倍縮小圖後，面積是多少平方公分？",
+    "answer": 12,
+    "hint": "先把長和寬各縮小成 1/3。",
+    "explain": "縮小後長 4、寬 3，面積 4 × 3＝12 平方公分。",
+    "options": [],
+    "art": "",
+    "unit": "平方公分"
+  },
+  {
+    "id": "added-16",
+    "skill": "比例尺",
+    "kind": "choice",
+    "title": "地圖上的 1 公分代表實際距離 500 公分，這個比例尺用「比」怎麼表示？",
+    "answer": "1：500",
+    "hint": "將圖上距離與實際距離用相同單位比較。",
+    "explain": "圖上 1 公分對實際 500 公分，所以是 1：500。",
+    "options": [
+      "1：500",
+      "1：50",
+      "500：1"
+    ],
+    "art": "",
+    "unit": ""
+  },
+  {
+    "id": "added-17",
+    "skill": "比例尺",
+    "kind": "choice",
+    "title": "地圖上的 1 公分代表實際距離 200 公尺，這個比例尺用「比值」怎麼表示？",
+    "answer": "1/20000",
+    "hint": "先把 200 公尺換成公分。",
+    "explain": "200 公尺＝20000 公分，比值為 1/20000。",
+    "options": [
+      "1/20000",
+      "1/200",
+      "1/2000"
+    ],
+    "art": "",
+    "unit": ""
+  },
+  {
+    "id": "added-18",
+    "skill": "比例尺",
+    "kind": "choice",
+    "title": "地圖上的 1 公分代表實際距離 5 公里，這個比例尺用「比」怎麼表示？",
+    "answer": "1：500000",
+    "hint": "先把 5 公里換算成公分。",
+    "explain": "5 公里＝500000 公分，所以比例尺是 1：500000。",
+    "options": [
+      "1：500000",
+      "1：5000",
+      "1：50000"
+    ],
+    "art": "",
+    "unit": ""
+  },
+  {
+    "id": "added-19",
+    "skill": "比例尺",
+    "kind": "choice",
+    "title": "地圖上的 3 公分代表實際距離 600 公尺，這個比例尺用「比值」怎麼表示？",
+    "answer": "1/20000",
+    "hint": "先把 600 公尺換為公分，再將 3：60000 約簡。",
+    "explain": "600 公尺＝60000 公分，3：60000＝1：20000，比值為 1/20000。",
+    "options": [
+      "1/20000",
+      "1/60000",
+      "1/2000"
+    ],
+    "art": "",
+    "unit": ""
+  },
+  {
+    "id": "added-20",
+    "skill": "比例尺",
+    "kind": "choice",
+    "title": "地圖上的 4 公分代表實際距離 2 公里，這個比例尺用「比」怎麼表示？",
+    "answer": "1：50000",
+    "hint": "把 2 公里換為公分，再將兩邊同除以 4。",
+    "explain": "2 公里＝200000 公分，4：200000＝1：50000。",
+    "options": [
+      "1：50000",
+      "1：200000",
+      "1：5000"
+    ],
+    "art": "",
+    "unit": ""
+  },
+  {
+    "id": "added-21",
+    "skill": "比例尺",
+    "kind": "choice",
+    "title": "將比例尺 1：10000 改用「比值」表示。",
+    "answer": "1/10000",
+    "hint": "比值是前項除以後項。",
+    "explain": "1 ÷ 10000＝1/10000。",
+    "options": [
+      "1/10000",
+      "10000",
+      "1/1000"
+    ],
+    "art": "",
+    "unit": ""
+  },
+  {
+    "id": "added-22",
+    "skill": "比例尺",
+    "kind": "choice",
+    "title": "將比例尺 1/250000 改用「比」表示。",
+    "answer": "1：250000",
+    "hint": "分子是前項，分母是後項。",
+    "explain": "1/250000 表示 1：250000。",
+    "options": [
+      "1：250000",
+      "250000：1",
+      "1：25000"
+    ],
+    "art": "",
+    "unit": ""
+  },
+  {
+    "id": "added-23",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "比例尺 1：30000 的地圖，地圖上的 1 公分代表實際距離多少公尺？",
+    "answer": 300,
+    "hint": "先求實際幾公分，再換算成公尺。",
+    "explain": "30000 公分＝300 公尺。",
+    "options": [],
+    "art": "",
+    "unit": "公尺"
+  },
+  {
+    "id": "added-24",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "比例尺 1/500000 的地圖，地圖上的 1 公分代表實際距離多少公里？",
+    "answer": 5,
+    "hint": "500000 公分換算成公里。",
+    "explain": "500000 公分＝5 公里。",
+    "options": [],
+    "art": "",
+    "unit": "公里"
+  },
+  {
+    "id": "added-25",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "比例尺 1：400 的設計圖，圖上的 5 公分代表實際長度多少公尺？",
+    "answer": 20,
+    "hint": "5 公分乘以 400，再換算成公尺。",
+    "explain": "5 × 400＝2000 公分＝20 公尺。",
+    "options": [],
+    "art": "",
+    "unit": "公尺"
+  },
+  {
+    "id": "added-26",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "比例尺 1/2000 的地圖，圖上的 8 公分代表實際距離多少公尺？",
+    "answer": 160,
+    "hint": "圖上長度乘以 2000，再換成公尺。",
+    "explain": "8 × 2000＝16000 公分＝160 公尺。",
+    "options": [],
+    "art": "",
+    "unit": "公尺"
+  },
+  {
+    "id": "added-27",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "比例尺 1：150000 的地圖，圖上的 6 公分代表實際距離多少公里？",
+    "answer": 9,
+    "hint": "圖上 6 公分乘以 150000，再換成公里。",
+    "explain": "6 × 150000＝900000 公分＝9 公里。",
+    "options": [],
+    "art": "",
+    "unit": "公里"
+  },
+  {
+    "id": "added-28",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "比例尺 1/50000 的地圖，圖上的 12 公分代表實際距離多少公里？",
+    "answer": 6,
+    "hint": "先乘以 50000 求公分，再換成公里。",
+    "explain": "12 × 50000＝600000 公分＝6 公里。",
+    "options": [],
+    "art": "",
+    "unit": "公里"
+  },
+  {
+    "id": "added-29",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "比例尺 1：25000 的地圖，圖上的 3.2 公分代表實際距離多少公尺？",
+    "answer": 800,
+    "hint": "3.2 乘以 25000，再把公分換成公尺。",
+    "explain": "3.2 × 25000＝80000 公分＝800 公尺。",
+    "options": [],
+    "art": "",
+    "unit": "公尺"
+  },
+  {
+    "id": "added-30",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "比例尺 1/400000 的地圖，圖上的 4.5 公分代表實際距離多少公里？",
+    "answer": 18,
+    "hint": "4.5 乘以 400000，再把公分換成公里。",
+    "explain": "4.5 × 400000＝1800000 公分＝18 公里。",
+    "options": [],
+    "art": "",
+    "unit": "公里"
+  },
+  {
+    "id": "added-31",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "實際長度 60 公尺的道路，在比例尺 1：1000 的地圖上，長度是多少公分？",
+    "answer": 6,
+    "hint": "先把實際距離換成公分，再除以 1000。",
+    "explain": "60 公尺＝6000 公分，6000 ÷ 1000＝6 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-32",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "實際距離 450 公尺，在比例尺 1/5000 的地圖上，長度是多少公分？",
+    "answer": 9,
+    "hint": "把 450 公尺換成公分，再除以 5000。",
+    "explain": "45000 ÷ 5000＝9 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-33",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "實際距離 8 公里的路程，在比例尺 1：200000 的地圖上，長度是多少公分？",
+    "answer": 4,
+    "hint": "先將 8 公里換算成公分。",
+    "explain": "800000 ÷ 200000＝4 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-34",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "實際距離 15 公里的鐵路，在比例尺 1/300000 的地圖上，長度是多少公分？",
+    "answer": 5,
+    "hint": "15 公里換成公分，再除以 300000。",
+    "explain": "1500000 ÷ 300000＝5 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-35",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "實際長度 3.5 公里的隧道，在比例尺 1：50000 的地圖上，長度是多少公分？",
+    "answer": 7,
+    "hint": "3.5 公里先換成公分。",
+    "explain": "350000 ÷ 50000＝7 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-36",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "實際長 24 公尺的游泳池，在比例尺 1/300 的平面圖上，長是多少公分？",
+    "answer": 8,
+    "hint": "先把 24 公尺換成公分，再除以 300。",
+    "explain": "2400 ÷ 300＝8 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-37",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "實際寬 18 公尺的籃球場，在比例尺 1：600 的設計圖上，寬是多少公分？",
+    "answer": 3,
+    "hint": "先把 18 公尺換成公分，再除以 600。",
+    "explain": "1800 ÷ 600＝3 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-38",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "兩地實際相距 42 公里，在比例尺 1/600000 的地圖上，相距多少公分？",
+    "answer": 7,
+    "hint": "把 42 公里換成公分，再除以 600000。",
+    "explain": "4200000 ÷ 600000＝7 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-39",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "一棟大樓實際高 75 公尺，在比例尺 1：1500 的模型圖上，高是多少公分？",
+    "answer": 5,
+    "hint": "把 75 公尺換成公分，再除以 1500。",
+    "explain": "7500 ÷ 1500＝5 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-40",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "實際距離 1.2 公里的步道，在比例尺 1/40000 的地圖上，長度是多少公分？",
+    "answer": 3,
+    "hint": "把 1.2 公里換成公分，再除以 40000。",
+    "explain": "120000 ÷ 40000＝3 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-41",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "一塊長方形土地，在比例尺 1：2000 的地圖上長 5 公分、寬 3 公分，這塊土地的實際面積是多少平方公尺？",
+    "answer": 6000,
+    "hint": "先求實際長與寬，換算成公尺後再相乘。",
+    "explain": "實際長 100 公尺、寬 60 公尺，面積 100 × 60＝6000 平方公尺。",
+    "options": [],
+    "art": "",
+    "unit": "平方公尺"
+  },
+  {
+    "id": "added-42",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "在比例尺 1/500 的平面圖上，正方形花圃的邊長是 4 公分，花圃的實際周長是多少公尺？",
+    "answer": 80,
+    "hint": "先求實際邊長，再乘以 4。",
+    "explain": "實際邊長 4 × 500＝2000 公分＝20 公尺，周長 20 × 4＝80 公尺。",
+    "options": [],
+    "art": "",
+    "unit": "公尺"
+  },
+  {
+    "id": "added-43",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "在比例尺 1：1000 的設計圖上，三角形公園的底是 6 公分、高是 4 公分，公園的實際面積是多少平方公尺？",
+    "answer": 1200,
+    "hint": "先把底與高分別換成實際長度，再求面積。",
+    "explain": "實際底 60 公尺、高 40 公尺，面積 60 × 40 ÷ 2＝1200 平方公尺。",
+    "options": [],
+    "art": "",
+    "unit": "平方公尺"
+  },
+  {
+    "id": "added-44",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "甲、乙兩地在比例尺 1：50000 的地圖上相距 8 公分，如果改畫在比例尺 1：200000 的地圖上，兩地相距多少公分？",
+    "answer": 2,
+    "hint": "先求實際距離，再依新比例尺求圖上距離。",
+    "explain": "8 × 50000＝400000 公分，400000 ÷ 200000＝2 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-45",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "丙、丁兩地在比例尺 1/400000 的地圖上相距 3 公分，如果改畫在比例尺 1/100000 的地圖上，兩地相距多少公分？",
+    "answer": 12,
+    "hint": "先求實際距離，再依新比例尺求圖上距離。",
+    "explain": "3 × 400000＝1200000 公分，1200000 ÷ 100000＝12 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-46",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "小華以時速 60 公里開車從 A 鎮到 B 鎮，花了 1.5 小時。在比例尺 1：3000000 的地圖上，A、B 兩鎮相距多少公分？",
+    "answer": 3,
+    "hint": "先用速度乘以時間求出實際距離，再換成圖上距離。",
+    "explain": "60 × 1.5＝90 公里＝9000000 公分；9000000 ÷ 3000000＝3 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-47",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "在比例尺 1/200000 的地圖上，小美家到外婆家的距離是 7 公分。爸爸開車以時速 70 公里行駛，需要幾分鐘才能到達？",
+    "answer": 12,
+    "hint": "先求實際距離，用距離除以時速，再換算成分鐘。",
+    "explain": "7 × 200000＝14 公里；14 ÷ 70＝0.2 小時＝12 分鐘。",
+    "options": [],
+    "art": "",
+    "unit": "分鐘"
+  },
+  {
+    "id": "added-48",
+    "skill": "比例尺",
+    "kind": "choice",
+    "title": "一隻小螞蟻實際身長 4 毫米，在生物圖鑑上的放大圖身長是 6 公分，這張圖鑑的比例尺用「比」怎麼表示？",
+    "answer": "15：1",
+    "hint": "將圖上 6 公分換為毫米，再比較圖上與實際長度。",
+    "explain": "6 公分＝60 毫米，60：4＝15：1。",
+    "options": [
+      "15：1",
+      "1：15",
+      "6：4"
+    ],
+    "art": "",
+    "unit": ""
+  },
+  {
+    "id": "added-49",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "一個精密零件實際長度是 2 毫米，設計圖上的比例尺是 25：1，設計圖上這個零件的長度是多少公分？",
+    "answer": 5,
+    "hint": "圖上長度是實際的 25 倍，最後把毫米換算為公分。",
+    "explain": "2 × 25＝50 毫米＝5 公分。",
+    "options": [],
+    "art": "",
+    "unit": "公分"
+  },
+  {
+    "id": "added-50",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "在比例尺 1：500 的縮圖上，長方形操場的周長是 36 公分，已知操場的實際長是 50 公尺，那麼操場的實際寬是多少公尺？",
+    "answer": 40,
+    "hint": "先求實際周長，再用周長的一半減去實際長。",
+    "explain": "實際周長 36 × 500＝18000 公分＝180 公尺；寬 180 ÷ 2－50＝40 公尺。",
+    "options": [],
+    "art": "",
+    "unit": "公尺"
+  }
+];
+let QUESTIONS = [];
+// 每次開始新遊戲抽出 21 題，同一題不重複；前後測各兩題／能力。
+function makeQuestionSet() {
+  const shuffle = items => {
+    const a=items.slice();
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+    return a;
+  };
+  const used=new Set(), pre=[], post=[], rounds={one:[],two:[],three:[]};
+  const pool=ORIGINAL_QUESTIONS.map((q,i)=>({...q,id:'original-'+i})).concat(ADDED_QUESTIONS);
+  // 前後測以基本題為主；進階綜合題仍可在遊戲關卡抽中。
+  const basicAdded = new Set(['added-01','added-02','added-03','added-04','added-05','added-06','added-07','added-08','added-09','added-10','added-11','added-12','added-16','added-17','added-18','added-19','added-20','added-21','added-22','added-23','added-24','added-25','added-26','added-31','added-32','added-33','added-36','added-37']);
+  function take(skill,n,eligible=()=>true) {
+    const candidates=shuffle(pool.filter(q=>q.skill===skill&&!used.has(q.id)&&eligible(q)));
+    if(candidates.length<n)throw new Error('題庫不足：'+skill);
+    return candidates.slice(0,n).map(q=>{used.add(q.id);return q});
+  }
+  for(const skill of ['對應','縮放','比例尺']) {
+    const eligible=q=>q.id.startsWith('original-')||basicAdded.has(q.id);
+    const four=take(skill,4,eligible);
+    pre.push(...four.slice(0,2).map(q=>({...q,phase:'pre'})));
+    post.push(...four.slice(2).map(q=>({...q,phase:'post'})));
+  }
+  for(const [phase,skill] of [['one','對應'],['two','縮放'],['three','比例尺']]) rounds[phase]=take(skill,3).map(q=>({...q,phase}));
+  return [...pre,...rounds.one,...rounds.two,...rounds.three,...post];
+}
 const BOSS_QUESTIONS = {
   "one": {
     "phase": "one",
@@ -394,7 +1071,7 @@ let bgmusic=false, musicTimer=null, beat=0;
 function musicTick(){if(!bgmusic)return;try{ac ||= new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let n=[440,523.25,587.33,659.25,587.33,523.25,440,392,440,523.25,659.25,587.33,523.25,440,392,329.63][beat++%16],o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=n;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.012,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.42);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.45)}catch(e){}}
 $('#music').onclick=()=>{bgmusic=!bgmusic;$('#music').textContent=bgmusic?'♫ 音樂開':'♫ 音樂關';if(bgmusic){musicTick();musicTimer=setInterval(musicTick,500)}else clearInterval(musicTimer)};
 $('#sound').onclick=()=>{sound=!sound;$('#sound').textContent=sound?'🔊 音效開':'🔇 音效關'};$('#shopButton').onclick=openShop;
-function init(){S={i:0,pos:0,score:0,coins:0,combo:0,life:3,wrongs:[],pre:[],post:[],bossResults:{},districts:[],cityCorrect:0,lastGrowth:null,dice:1,buildings:{},inventory:{double:0,protect:0,skip:0},active:{double:false,protect:false}};locked=false;updateHud();start()}
+function init(){QUESTIONS=makeQuestionSet();S={i:0,pos:0,score:0,coins:0,combo:0,life:3,wrongs:[],pre:[],post:[],bossResults:{},districts:[],cityCorrect:0,lastGrowth:null,dice:1,buildings:{},inventory:{double:0,protect:0,skip:0},active:{double:false,protect:false}};locked=false;updateHud();start()}
 function updateHud(){$('#coins').textContent='🪙 '+S.coins;$('#score').textContent='⭐ '+S.score;$('#combo').textContent='🔥 '+S.combo+' 連擊';$('#life').textContent='❤️ '+S.life}
 function start(){app.innerHTML=`<div class="start"><div class="cover"><div><div class="kicker">🎲 六年級數學冒險</div><h1>尼羅河築城<br>大富翁</h1><p>擲骰子踏上旅程，幫城市尋找建築藍圖，和夥伴一起打造理想的尼羅河新城！</p><p>6 題前測 → 9 個築城任務＋3 個大工程 → 6 題後測<br>建議 3 人一組，輪流操作、一起討論。</p><button class="primary" id="start">▶ 開始遊戲</button><p><small>約 15–20 分鐘 · 重新整理會重來<br>如需個人評量，請個別完成前後測。</small></p></div><div class="coverhero" aria-label="古埃及小建築師"></div></div></div>`;$('#start').onclick=()=>{board();let t=document.createElement('div');t.className='transition';t.textContent='☀️ 前往尼羅河新城…';document.body.appendChild(t);setTimeout(()=>t.remove(),1100)}}
 function stage(){return QUESTIONS[S.i]?.phase||'post'}
