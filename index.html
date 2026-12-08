@@ -944,6 +944,62 @@ const ADDED_QUESTIONS = [
     "options": [],
     "art": "",
     "unit": "公尺"
+  },
+  {
+    "id": "added-51",
+    "skill": "縮放",
+    "kind": "choice",
+    "title": "甲圖是邊長 7 公分的正方形，乙圖是邊長 35 公分的正方形。乙圖是甲圖的幾倍放大圖？甲圖又是乙圖的幾倍縮小圖？",
+    "answer": "乙是甲的 5 倍；甲是乙的 1/5 倍",
+    "hint": "先以 35 ÷ 7 求放大倍率，再反過來比較。",
+    "explain": "35 ÷ 7＝5，所以乙圖是甲圖的 5 倍，甲圖是乙圖的 1/5 倍。",
+    "options": [
+      "乙是甲的 5 倍；甲是乙的 1/5 倍",
+      "乙是甲的 5 倍；甲是乙的 1/7 倍",
+      "乙是甲的 1/5 倍；甲是乙的 5 倍"
+    ],
+    "art": "",
+    "unit": ""
+  },
+  {
+    "id": "added-52",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "真惠發現一張藏寶圖，地圖顯示寶物埋在城池正北方 28 公分，地圖的比例尺是 1：1800。寶物和城池的實際距離有幾公尺？（TASA 試題）",
+    "answer": 504,
+    "hint": "圖上長度乘以 1800，再把公分換成公尺。",
+    "explain": "28 × 1800＝50400 公分＝504 公尺。",
+    "options": [],
+    "art": "",
+    "unit": "公尺"
+  },
+  {
+    "id": "added-53",
+    "skill": "比例尺",
+    "kind": "number",
+    "title": "在比例尺 1：160000 的地圖上，甲地到乙地的距離是 6 公分，實際距離是多少公里？",
+    "answer": 9.6,
+    "hint": "先求 1 公分代表多少公里，再乘以 6。",
+    "explain": "160000 公分＝1.6 公里；1.6 × 6＝9.6 公里。",
+    "options": [],
+    "art": "",
+    "unit": "公里"
+  },
+  {
+    "id": "added-54",
+    "skill": "比例尺",
+    "kind": "choice",
+    "title": "ㄅ地到ㄆ地的實際距離長 4.5 公里，在地圖上長 9 公分。下列哪個可以作為這張地圖的比例尺？",
+    "answer": "1：50000",
+    "hint": "先把 4.5 公里換成公分，再用圖上距離比實際距離並約簡。",
+    "explain": "4.5 公里＝450000 公分，9：450000＝1：50000。2 公分：50 公尺為 1：2500；3 公分：150 公尺為 1：5000。",
+    "options": [
+      "1：50000",
+      "2 公分：50 公尺",
+      "3 公分：150 公尺"
+    ],
+    "art": "",
+    "unit": ""
   }
 ];
 let QUESTIONS = [];
@@ -957,7 +1013,7 @@ function makeQuestionSet() {
   const used=new Set(), pre=[], post=[], rounds={one:[],two:[],three:[]};
   const pool=ORIGINAL_QUESTIONS.map((q,i)=>({...q,id:'original-'+i})).concat(ADDED_QUESTIONS);
   // 前後測以基本題為主；進階綜合題仍可在遊戲關卡抽中。
-  const basicAdded = new Set(['added-01','added-02','added-03','added-04','added-05','added-06','added-07','added-08','added-09','added-10','added-11','added-12','added-16','added-17','added-18','added-19','added-20','added-21','added-22','added-23','added-24','added-25','added-26','added-31','added-32','added-33','added-36','added-37']);
+  const basicAdded = new Set(['added-01','added-02','added-03','added-04','added-05','added-06','added-07','added-08','added-09','added-10','added-11','added-12','added-16','added-17','added-18','added-19','added-20','added-21','added-22','added-23','added-24','added-25','added-26','added-31','added-32','added-33','added-36','added-37','added-51','added-52','added-54']);
   function take(skill,n,eligible=()=>true) {
     const candidates=shuffle(pool.filter(q=>q.skill===skill&&!used.has(q.id)&&eligible(q)));
     if(candidates.length<n)throw new Error('題庫不足：'+skill);
